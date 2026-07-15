@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <%- include('../partials/head') %>
+</head>
+<body>
+    <%- include('../partials/header') %>
+    <main>
+        <div class="jumbotron">
+            <h1>EJS view engine!</h1>
+        </div>
+        <h2>Cursos</h2>
+
+        <table class="table table-bordered">
+            <th>Descrição</th>
+            <th>Carga Horária</th>
+
+            <tbody>
+                <% cursos.forEach(function(curso) { %>
+            <tr>
+                <td><%= curso.descricao %></td>
+                <td><%= curso.ch %></td>
+            </tr>
+            <% }) %>
+            </tbody>
+        </table>
+    </main>
+    <footer>
+        <%- include('../partials/footer') %>
+    </footer>
+</body>
+</html>
