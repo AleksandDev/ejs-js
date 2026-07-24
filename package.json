@@ -1,0 +1,33 @@
+{
+  "name": "projeto02",
+  "version": "1.0.0",
+  "description": "Tela crud",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app3.js",
+    "start:prod": "NODE_ENV=production node app3.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "qikbyte",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "body-parser": "^1.19.0",
+    "dotenv": "^16.6.1",
+    "ejs": "^3.1.6",
+    "express": "^4.17.1",
+    "jsonwebtoken": "^9.0.3",
+    "mysql": "^2.18.1",
+    "mysql2": "^3.12.0",
+    "sequelize": "^6.37.8"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fmotac/PROJETO02.git"
+  },
+  "bugs": {
+    "url": "https://github.com/fmotac/PROJETO02/issues"
+  },
+  "homepage": "https://github.com/fmotac/PROJETO02#readme"
+}

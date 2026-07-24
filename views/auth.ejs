@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QiKbyte - Login com JWT</title>
+</head>
+<body>
+    <style>
+  body { font-family: Arial, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; background:#f4f6f8; }
+  h1 { color: #1d3557; }
+  .badge { display:inline-block; background:#2a9d8f; color:#fff; padding:4px 10px; border-radius:4px; font-size:12px; }
+  section { background:#fff; padding:20px; border-radius:8px; margin-bottom:20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  input { display:block; width:100%; padding:8px; margin:6px 0 12px; box-sizing:border-box; }
+  button { background:#1d3557; color:#fff; border:none; padding:10px 16px; border-radius:4px; cursor:pointer; }
+  button:hover { background:#457b9d; }
+  pre { background:#0d1b2a; color:#a8dadc; padding:12px; border-radius:6px; overflow:auto; font-size:13px; word-break: break-all; white-space: pre-wrap; }
+  #tokenAtual { font-size: 11px; color:#555; word-break: break-all; }
+</style>
+</head>
+<body>
+  <section>
+    <h2>1. Cadastro</h2>
+    <input id="c-nome" placeholder="Nome">
+    <input id="c-email" placeholder="Email">
+    <input id="c-senha" type="password" placeholder="Senha">
+    <button onclick="cadastrar()">Cadastrar</button>
+  </section>
+
+  <section>
+    <form method="POST" action="/login">
+    <h2>2. Login</h2>
+    <input id="l-email" placeholder="Email">
+    <input id="l-senha" type="password" placeholder="Senha">
+    <button onclick="login()">Entrar</button>
+    <p>Token atual guardado no navegador:</p>
+    <p id="tokenAtual">(nenhum ainda)</p>
+    </form>
+  </section>
+
+  <section>
+    <h2>3. Rota protegida (Perfil)</h2>
+    <button onclick="perfil()">Buscar meu perfil</button>
+  </section>
+
+  <section>
+    <h2>4. Logout</h2>
+    <button onclick="logout()">Sair (apaga o token local)</button>
+  </section>
+
+  <section>
+    <h2>Resposta do servidor:</h2>
+    <pre id="saida">Aguardando...</pre>
+  </section>
+
+<script>
+const API = '/api';
+let tokenJWT = null; // Em uma aplicacao real, isso normalmente vai para localStorage
+
+function mostrar(dado) {
+  document.getElementById('saida').textContent = JSON.stringify(dado, null, 2);
+  document.getElementById('tokenAtual').textContent = tokenJWT || '(nenhum ainda)';
+}
+
+async function cadastrar() {
+  const resp = await fetch(`${API}/cadastro`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      nome: document.getElementById('c-nome').value,
+      email: document.getElementById('c-email').value,
+      senha: document.getElementById('c-senha').value,
+    }),
+  });
+  mostrar(await resp.json());
+}
+
+async function login() {
+  const resp = await fetch(`${API}/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      email: document.getElementById('l-email').value,
+      senha: document.getElementById('l-senha').value,
+    }),
+  });
+  const dado = await resp.json();
+  if (dado.token) {
+    tokenJWT = dado.token; // guardamos o token recebido
+  }
+  mostrar(dado);
+}
+
+async function perfil() {
+  const resp = await fetch(`${API}/perfil`, {
+    headers: {
+      // ESSENCIAL no modelo JWT: reenviar o token manualmente
+      'Authorization': `Bearer ${tokenJWT}`,
+    },
+  });
+  mostrar(await resp.json());
+}
+
+async function logout() {
+  const resp = await fetch(`${API}/logout`, {
+    method: 'POST',
+    headers: { 'Authorization': `Bearer ${tokenJWT}` },
+  });
+  const dado = await resp.json();
+  tokenJWT = null; // "logout" = simplesmente esquecemos o token no cliente
+  mostrar(dado);
+}
+</script>
+</body>
+</html>

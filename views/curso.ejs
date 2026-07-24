@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="utf-8" />
+    <title>QiKbyte - Programação e Banco de Dados</title>
+    <link
+      rel="stylesheet"
+      href="//maxcdn.bootstrapcdn.com/bootstrap/3.2.0/css/bootstrap.min.css"
+    />
+    <style>
+      table {
+        border-collapse: separate;
+        border-spacing: 8px;
+      }
+    </style>
+      <script>
+          const token = localStorage.getItem("token");
+          if (token) {
+              <button onclick="logout()">Sair</button>
+          } else {
+              <a class="btn btn-primary" href="/login">Login</a>
+    }
+    </script>
+  </head>
+  <body class="container">
+    <header style="display: flex; justify-content: space-between; align-items: center;">
+      <span style="font-weight: bold; font-size: 24px; padding-top: 30px;">QiKbyte - Cursos</span>
+      <a class="btn btn-primary" style="margin-top: 30px;" href="/login">Login</a>
+    </header>
+    <h1 style="text-align: center;">=== Cursos ===</h1>
+    <table class="table">
+      <tr>
+        <th style="width: 200px">DESCRIÇÃO</th>
+        <th>CARGA HORÁRIA</th>
+        <th>ANO DE LANÇAMENTO</th>
+      </tr>
+      <% for(i=0; i < dados.length; i++){ %>
+      <tr>
+        <td><%= dados[i].DESCRICAO %></td>
+        <td><%= dados[i].CARGA_HORARIA %></td>
+        <td><%= dados[i].ANO_LANCAMENTO %></td>
+        <td>
+            <a class="btn btn-success edit" href="/editar/<%=dados[i].ID%>"
+              >Edit</a
+            >
+          <a
+            class="btn btn-danger delete"
+            onclick="return confirm('Deseja Excluir?')"
+            href="/curso/Deletar/<%=dados[i].ID%>"
+            >Delete</a
+          >
+        </td>
+      </tr>
+
+      <% } %>
+    </table>
+
+    <form action="/cursos/salvar" method="post">
+      <input type="text"
+        name="DESCRICAO"
+        placeholder="Descrição" />
+      <input
+        name="CARGA_HORARIA"
+        placeholder="Carga Horária"
+      />
+      <input type="number"
+        name="ANO_LANCAMENTO" 
+        placeholder="Ano de Lançamento" />
+      <input type="submit" value="Adicionar" class="btn btn-primary" />
+    </form>
+  </body>
+</html>

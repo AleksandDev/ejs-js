@@ -1,22 +1,34 @@
-var express = require('express')
-var app = express()
+require('dotenv').config();
+const express = require('express');
+const bodyParser = require('body-parser');
+const app = express();
+
+const sequelize = require('./config/database');
+const cursoRoutes = require('./routes/cursoRoutes');
+const authRoutes = require('./routes/authRoutes');
 
 app.set('view engine', 'ejs');
+app.use(bodyParser.urlencoded({ extended: true }));
 
-app.get('/', function(req, res) {
-    var cursos = [{ descricao: "Lógica de Programação", ch: 40 },
-        { descricao: "Python para Iniciantes", ch: 80 },
-        { descricao: "Banco de Dados", ch: 40 },
-        { descricao: "Desenvolvimento Web", ch: 80 },
-    ];
-    res.render('pages/index', 
-        { cursos: cursos });
+// Usar as rotas
+app.use('/api', authRoutes);
+app.use('/', cursoRoutes);
+app.use((req, res, next) => {
+    res.locals.isAuthenticated = req.isAuthenticated
+        ? req.isAuthenticated()
+        : false;
 
-app.get('/sobre', function(req, res) {
-    res.render('pages/sobre');
+    next();
 });
-})
 
+const PORT = process.env.PORT || 3001;
 
-app.listen(3000);
-console.log('Servidor rodando na porta 3000');
+// Sincronizar com o banco e iniciar o servidor
+sequelize.sync().then(() => {
+    console.log('Banco de dados conectado com sucesso (Sequelize).');
+    app.listen(PORT, () => {
+        console.log(`Servidor subiu na porta ${PORT}`);
+    });
+}).catch(err => {
+    console.error('Erro ao conectar ao banco de dados:', err);
+});
